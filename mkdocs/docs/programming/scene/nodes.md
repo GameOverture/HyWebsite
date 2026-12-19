@@ -1,8 +1,24 @@
-**Nodes** in HyEngine refer to the provided C++ class declarations of [Prefab](../../editor/prefabs/index.md) and [Entity](../../editor/entities.md) instances. These nodes can be thought of as components to assemble [Entities](./entities.md). Every **Item Node** is apart of the same class hierarchy. 
+**Nodes** in HyEngine refer to the provided C++ class declarations of [Prefab](../../editor/prefabs/index.md) and [Entity](../../editor/entities.md) instances. These nodes can be thought of as components to assemble [Entities](./entities.md). Every **Node** class is apart of the same hierarchy. 
 
 ## Instantiating Nodes
 
-Constructing scene nodes follow a pseudo-RAII (Resource Acquisition Is Initialization) pattern. You can allocate nodes whereever without worrying about inserting them into the scene graph. Constructors take a `HyNodePath`(1) and optionally an Entity as the parent node.
+A node's memory address is part of its identity. Upon construction a pointer is automatically registered within `HyScene` for upkeep and processing. For all intents and purposes nodes are address-stable objects that connot be moved. Move semantics have been marked as `delete` throughout the node hierarchy to prevent modifying this established registered address.
+
+Nodes must only be instantiated after the engine has initialized, therefore nodes cannot be declared `static`.
+
+Otherwise there is a robust API with direct construction, copy construction, copy assignment, and dynamically allocating nodes.
+
+By default all nodes upon construction have:
+
+- Their visibility set to true.
+- Their position set to `(0,0)` (or `(0,0,0)` for 3D nodes) relative to either the world origin or their parent entity if provided.
+- Their display order set to `0`.
+
+But they will not be considered "loaded"...
+
+----
+
+If a node requires assets to be loaded, their constructors will take a `HyNodePath`(1) (and the optional parent entity pointer)
 { .annotate }
 
 1.  A `HyNodePath` wraps a `std::string` to identify a [Prefab](../../editor/prefabs/index.md) made in **HyEditor**. The string is a case-insensitive path of each prefix and name, delimited with `/`s. For example: `#!cpp "RootPrefix/SubPrefix/ItemName"`
@@ -15,19 +31,22 @@ HySprite2d *pSprite = HY_NEW HySprite2d("GameSprites/Dancer"); // Lives in world
 HyEntity2d *pEntity = HY_NEW HyEntity2d();
 HySprite2d *pChildSprite = HY_NEW HySprite2d("GameSprites/Dancer", pEntity); // Relative to `pEntity`
 ```
-
 !!! abstract "Detect memory leaks with `HY_NEW`"
     When using Visual Studio, replace any useage of the `#!cpp new` keyword with `HY_NEW` instead. When the program is shut down gracefully, if there is any dynamically allocated memory that wasn't freed, it will be reported in the Output log. (Note this does not work when using placement `#!cpp new`)
 
-By default all nodes upon construction have:
+<div class="grid" markdown>
+The lifetime of the node instance follows a two-stage RAII (Resource Acquisition Is Initialization) pattern.<br><br>Node construction only registers itself with the engine, but does not load assets. Assets are acquired only when `Load()` is invoked.<br><br>Harmony reference-counts individual assets, allowing multiple nodes to share them without loading the same asset more than once. An asset is automatically unloaded when its reference count reaches zero.
 
-- Their visibility set to true.
-- Their position set to `(0,0)` (or `(0,0,0)` for 3D nodes) relative to either the world origin or their parent entity if provided.
-- Their display order set to `0`.
+| Stage      | Behavior                          |
+| ---------- | ------------------------------------ |
+| Construction | :material-new-box:{.hyindicator}ㅤAutomatic `HyScene` registration and optionally attach to explicitly supplied parent entity. No assets are loaded.  |
+| `Load()`   | :material-numeric-positive-1:{.hyindicator}ㅤAll asset dependencies have their reference count incremented, loading them as needed. |
+| `Unload()` | :material-numeric-negative-1:{.hyindicator}ㅤAsset dependencies decrement their reference count. Assets are freed when the count reaches zero. |
+| Destruction             | :material-close:{.hyindicator}ㅤAutomatically unregisters with `HyScene` and if loaded, decrements its asset references.  |
 
-But they will not be considered "loaded"...
+</div>
 
-The [Prefab](../../editor/prefabs/index.md) used to initialize the Node may reference assets such as textures or audio that will need to be loaded. This needs to be explicitly done by calling the `Load()` function (or via an entity's `Load()` function that contains the node).
+The [Prefab](../../editor/prefabs/index.md) used to initialize the Node may reference assets such as textures or audio that will need to be loaded. This needs to be explicitly done by calling the `Load()` function (or via the parent entity's `Load()` function that contains the node).
 ``` cpp
 // Load the sprite's required assets asynchronously
 pSprite->Load();
@@ -36,7 +55,8 @@ pSprite->Load();
 pEntity->Load(); // This will load `pChildSprite`
 ```
 
-The loading will occur on another thread, and as soon as all the required assets are finished loading, the node will appear (or be able to play audio, etc). You can check if the node is loaded with the `IsLoaded()` function.
+Loading occurs on a separate thread, so no blocking occurs. If the node is marked as visible and within the view frustum, it will pop into existence as it is loaded. An entire level may be a `HyEntity2d`, where all the children (and children's children..) are what makes up the level. The game programmer could for instance put up a loading screen and check the level entity's `IsLoaded()` and determine when everything is ready to be viewed.
+
 ``` cpp
 if (pSprite->IsLoaded())
     // The sprite is ready to be used
@@ -86,6 +106,19 @@ The tabs below give overviews of the various types of built-in **Item Nodes**
 === "![Model](../../img/editor/Model.png) Model"
 
 === "![Audio](../../img/editor/Audio.png) Audio"
+
+## Parent Relationship
+
+| Operation      | Parent relationship                      |
+| ---------- | -------------------------------------------- |
+| Default construction | Use explicitly supplied pParent    |
+| Copy construction | Always detached (nullptr)             |
+| Copy assignment | Preserve destination's parent           |
+| Move construction | Deleted |
+| Move assignment | Deleted |
+| Destruction | Unregister from scene and detach from parent |
+
+`HyEntity2d` does not own its child nodes, but rather acts as a container for them. When an entity is destroyed, it will detach its child nodes. 
 
 ## Node Hierarchy
 

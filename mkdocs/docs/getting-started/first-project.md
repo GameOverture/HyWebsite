@@ -260,8 +260,6 @@ Also Create a Sprite Prefab for the `Ground`. Offset each state to be anchored a
   <figcaption>There's 2 total states (0-1) for the <code>Ground</code> Prefab in this example</figcaption>
 </figure>
 
-
-<!-- ------------------------------------------------------------------------------------------------------------------------------- -->
 ---
 <center><h3>Text Prefab</h3></center>
 
@@ -271,15 +269,17 @@ Compatible fonts are **.ttf** (TrueType Fonts) and most **.otf** (OpenType Fonts
 !!! note "User-specific installed fonts will not be found"
     Only system-wide fonts that are accessible to all user accounts will be available to choose from. If you want to use a downloaded font, be sure to "Install for all users", or manually place the font in the `<Project Location>/meta/Fonts` directory.
 
+This example is using the *MANAspace* font that was downloaded in the [Import Assets](first-project.md#2-import-assets) step. Install that font or manually place the font in the `<Project Location>/meta/Fonts` directory to also use it.
+
 <div class="grid" markdown>
 <figure>
   <img src="../img/getting-started/flappy-new-text.png">
-  <figcaption>Not setting a prefix will place it in the root, and its path is just the name "Menu"</figcaption>
+  <figcaption>Not setting a prefix will place it in the root, and its path is just the name "MainFont"</figcaption>
 </figure>
 
 - Right-click :material-mouse-right-click: on your active project ![Active Project Icon](../img/editor/Project-Pending.png) Flappy
 - Select **New Item**→![New Text Icon](../img/editor/Text-New.png) **New Text** in the context menu
-- Set the "Text Name" to be `Menu`, and leave the rest default
+- Set the "Text Name" to be `MainFont`, and leave the rest default
 - Press OK
 </div>
 
@@ -287,16 +287,19 @@ Compatible fonts are **.ttf** (TrueType Fonts) and most **.otf** (OpenType Fonts
 
 ## 4. Setup Entities
 
-When programming, you can create one or many Node instances of the Prefabs that you just made. Entities (`HyEntity`) are a way you can logically combine these Nodes to represent more complex objects, entire levels, etc. By extending your own class from `HyEntity` you can implement your own logic on how it controls its child Nodes.
+When programming, you can create one or many [Node](../programming/scene/nodes.md) instances of the Prefabs that you just made. Entities (`HyEntity`) are a way you can logically combine these Nodes to represent more complex objects, entire levels, or just about anything. By extending your own class from `HyEntity` you can implement your own logic on how it controls its child Nodes.
 
-When you create an entity in HyEditor you can visually preview what the class will look like after being loaded, and its members initialized.
+When you create an entity in HyEditor it visually previews what the class will look like after being constructed and loaded. Upon saving, **HyEditor** auto-generates class declarations in the `hy` namespace, and the source code files are placed in the `_hy_` folder within the source code directory.
 
 Right-click :material-mouse-right-click: on your active project ![Active Project Icon](../img/editor/Project-Pending.png) Flappy and **New Item**→![New Prefix Icon](../img/editor/Prefix-New.png) **New Prefix** called `Scenes`
+
+---
+<center><h3>Gameplay Entity</h3></center>
 
 <div class="grid" markdown>
 
 - Within the ![Prefix Icon](../img/editor/Prefix.png) **Scenes** prefix, create a ![New Entity Icon](../img/editor/Entity-New.png) **New Entity** called `Gameplay`
-- Within the [Project Explorer](../editor//projects.md#project-explorer) drag and drop ![Sprite Icon](../img/editor/Sprite.png) **Background** into the main view to create a Node of that Prefab called `m_Background`
+- Within the [Project Explorer](../editor/projects.md#project-explorer) drag and drop ![Sprite Icon](../img/editor/Sprite.png) **Background** into the main view to create a Node of that Prefab called `m_Background`
 - ㅤ:material-numeric-1-circle:{.hyindicator}ㅤWith `m_Background` Node selected, change the **Sprite**→**State** to `1` (the noon-daylight background)
 - ㅤ:material-numeric-2-circle:{.hyindicator}ㅤChange the **Sprite**→**Texture Tiling** to be `2 x 1`
 - ㅤ:material-numeric-3-circle:{.hyindicator}ㅤAfter tiling <code>m_Background</code> you will notice a seam where it wraps
@@ -307,43 +310,66 @@ Right-click :material-mouse-right-click: on your active project ![Active Project
 </figure>
 </div>
 
----
-<center><h3>Resolving the seams</h3></center>
+!!! example "Resolving the seams..."
 
-The seams in a tiling Sprite are due to texture filtering and atlas packing settings. By default assets are assigned `Bilinear` filtering, which samples the four nearest texels and calculates a weighted average to create a smooth gradient. The seams you are seeing on the edges are sampling the nearby transparent texels around the actual image (as it sits on the texture atlas).
+    The seams in a tiling Sprite are due to texture filtering and atlas packing settings. By default assets are assigned `Bilinear` filtering, which samples the four nearest texels and calculates a weighted average to create a smooth gradient. The seams you are seeing on the edges are sampling the nearby transparent texels around the actual image (as it sits on the texture atlas).
 
-<figure>
-  <img src="../img/getting-started/texture-filters.png">
-  <figcaption>Filtering difference if you were to zoom into a texture's texels</figcaption>
- </figure>
-
-To fix this we can set an **extrude** value on the atlas packing settings. This duplicates the outermost texels of each atlas frame into the surrounding padding area to prevent texture bleeding. In our case it will prevent `Bilinear` filtering from sampling transparent texels when tiling.
-
-<div class="grid" markdown>
-
-- ![Save Icon](../img/editor/file-save.png) **Save** all open items
-- Within the [Asset Manager](../editor/asset-manager.md) in the **Bank** groupbox, change the ![Settings Icon](../img/editor/generic-settings.png) **Atlas Bank Settings** → **Packing Options** → **Extrude Amount** to `1`
-- Regenerate the Atlas Bank
-- Optionally change all the assets' properties to use `Nearest` filtering
-
+    <figure>
+      <img src="../img/getting-started/texture-filters.png">
+      <figcaption>Filtering difference if you were to zoom into a   texture' s  texels</figcaption>
+     </figure>
+    
+    To fix this we can set an **extrude** value on the atlas packing     settings. This duplicates the outermost texels of each atlas   frame   into the surrounding padding area to prevent texture   bleeding. In  our  case it will prevent `Bilinear` filtering from   sampling  transparent  texels when tiling.
+    
+    <div class="grid" markdown>
+    
+    - ![Save Icon](../img/editor/file-save.png) **Save** all open items
+    - Within the [Asset Manager](../editor/asset-manager.md) in the **Bank** groupbox, change the ![Settings Icon](../img/editor/generic-settings.png) **Atlas Bank Settings** → **Packing   Options** → **Extrude Amount** to `1`
+    - Regenerate the Atlas Bank
+    - Optionally change all the assets' properties to use `Nearest`     filtering
+    
 <div class="grid cards" markdown>
--   <h1>:material-check-bold:{.hyindicator}ㅤChange assets to **Nearest filtering** (recommended)</h1> 
-    This filtering results in sharp, blocky, pixelated visuals which matches the intended art style. 
-    - Within the [Asset Manager](../editor/asset-manager.md) in the tree view area, select all items (click in tree view then press ++ctrl++ + ++a++)
-    - Right-click :material-mouse-right-click: on the selected items and choose ![Asset Properties Icon](../img/editor/AtlasFrame-Settings.png) **Asset Properties**
+-   <h1>:material-check-bold:{.hyindicator}ㅤChange assets to *Nearest  filtering* (recommended)</h1> 
+    This filtering results in sharp, blocky, pixelated visualswhich  matches the intended art style. 
+    - Within the [Asset Manager](../editor/asset-manager.md) inthe  tree view area, select all items (click in tree viewthen press ++ctrl++ + ++a++)
+    - Right-click :material-mouse-right-click: on the selecteditems  and choose ![Asset Properties Icon](../img/editor/AtlasFrame-Settings.png) **Asset Properties**
     - Change **Filtering** to `Nearest` and press OK
     - Repack the assets
+
+    !!! tip "When using Nearest filtering"
+        Having the assets use `nearest` filtering naturally avoids the seam problem all together if the camera's position is snapped to whole pixels. However even with `nearest` filtering there are a few sub-pixel coordinates that can still cause a seam to be seen. So it's a good idea to set the **extrude** amount in the ![Settings Icon](../img/editor/generic-settings.png) **Atlas Bank Settings** regardless of which texture filtering you choose.
 </div>
 </div>
 
-!!! tip "When using Nearest filtering"
-    Having the assets use `nearest` filtering naturally avoids the seam problem all together if the camera's position is snapped to whole pixels. However even with `nearest` filtering there are a few sub-pixel coordinates that can still cause a seam to be seen. So it's a good idea to set the **extrude** amount in the ![Settings Icon](../img/editor/generic-settings.png) **Atlas Bank Settings** regardless of which texture filtering you choose.
----
 
 ...continuing with our entity ![Entity Icon](../img/editor/Entity.png) **Gameplay**
 
+<div class="grid" markdown>
+
 - Within the [Project Explorer](../editor//projects.md#project-explorer) drag and drop ![Sprite Icon](../img/editor/Sprite.png) **Ground** into the main view to create a Node of that Prefab called `m_Ground`
-- Change **Sprite** → **Texture Tiling**: `8 x 1`
+- Change **Sprite** → **Texture Tiling**: `8 x 1`. This will span the ground across the background
+- Within the **Gameplay Properties** window inside the `Nodes` groupbox, click the ![Add Fixture Icon](../img/editor/Shape.png) icon to add a new fixture shape to the entity
+- You will notice a red trim around the viewport indicating you are in **Edit Mode**. You can toggle **Edit Mode** for any item that supports it with the ![Edit Mode Icon](../img/editor/generic-editMode.png) button, or by pressing the ++f++ key
+
+<figure>
+  <img src="../img/getting-started/flappy-entity-ground.png">
+  <figcaption></figcaption>
+ </figure>
+
+</div>
+
+<div class="grid" markdown>
+
+![Ground Collision](../img/getting-started/flappy-entity-groundfixture.gif)
+
+- Rename `m_Shape` to `m_GroundCollision` then click the main view to create a box fixture
+- Wrap the box fixture around the ground art by dragging the grab points. You can hold ++ctrl++ while dragging to snap on grid, which is useful for positioning the bottom left grab point at the origin
+- Also note you can zoom the main view with Mouse Wheel :material-mouse-scroll-wheel: and pan with ++w++ ++a++ ++s++ ++d++. You can perform these actions while dragging the box fixture grab points
+
+</div>
+
+---
+<center><h3>Menu Entity</h3></center>
 
 ## 5. Programming the Game
 

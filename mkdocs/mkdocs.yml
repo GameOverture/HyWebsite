@@ -104,7 +104,7 @@ nav:
       - 🔶Scene Management:
           - programming/scene/index.md
           - 🔸Nodes: programming/scene/nodes.md
-          - 🔸Entities & Physics: programming/scene/entities.md
+          - 🔸Entities: programming/scene/entities.md
           - 🔸User Interface: programming/scene/user-interface.md
       - 🔶Input Handling: programming/input.md
       - 🔶Audio System: programming/audio.md

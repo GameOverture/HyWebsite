@@ -28,18 +28,35 @@
 			padding: 80px 20px 60px 20px;
 		}
 
-			.hero h1 {
-				font-size: 3.3rem;
-				margin-bottom: 10px;
-				font-weight: 700;
+			.hero img {
+				position: relative;
+				left: 256px;
+				top: 20px;
+				transition: transform 0.3s;
 			}
 
-			.hero p {
-				font-size: 1.3rem;
-				max-width: 650px;
-				margin: 0 auto 40px auto;
-				opacity: 0.9;
+			.hero a:hover img {
+				animation: pulse 1s ease-in-out infinite;
 			}
+
+		@keyframes pulse {
+			0% { transform: scale(1); }
+			50% { transform: scale(1.05); }
+			100% { transform: scale(1); }
+		}
+
+		.hero h1 {
+			font-size: 3.3rem;
+			margin-bottom: 10px;
+			font-weight: 700;
+		}
+
+		.hero p {
+			font-size: 1.3rem;
+			max-width: 650px;
+			margin: 0 auto 40px auto;
+			opacity: 0.9;
+		}
 
 		.buttons {
 			margin-top: 30px;
@@ -191,7 +208,7 @@
 	<section class="hero">
 		<h1>Harmony Engine</h1>
 		<p>
-			An entirely hand written, free and open source 2D game engine and editor.
+			Free and open source general purpose 2D game engine and editor. Entirely hand written and refactored with care for over a decade.
 		</p>
 
 		<div class="buttons">
@@ -202,6 +219,8 @@
 				Read Documentation
 			</a>
 		</div>
+
+		<a href="https://hyengine.org/docs/getting-started/first-project.html"> <img src="assets/splash-header-note.png" alt="Tutorial header note" style="margin:-25px;" /> </a>
 	</section>
 
 	<!-- FEATURE GRID -->
@@ -355,7 +374,7 @@
 	<br>
 	
 	<center>
-		Harmony Engine is fully self-authored with handcrafted code from over a decade. I kept the following principles throughout its development:
+		Harmony Engine has been used to ship 20+ commercial gaming titles over a 12-year period. It is fully self-authored and architected using handcrafted code. I kept the following principles throughout its development:
 	</center>
 	<div style="display: flex; justify-content: center; align-items: center;">
 		<ul style="list-style-position: inside; padding-left: 0; text-align: left;">

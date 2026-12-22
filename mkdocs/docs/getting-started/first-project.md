@@ -311,22 +311,21 @@ Right-click :material-mouse-right-click: on your active project ![Active Project
 </div>
 
 !!! example "Resolving the seams..."
-
     The seams in a tiling Sprite are due to texture filtering and atlas packing settings. By default assets are assigned `Bilinear` filtering, which samples the four nearest texels and calculates a weighted average to create a smooth gradient. The seams you are seeing on the edges are sampling the nearby transparent texels around the actual image (as it sits on the texture atlas).
 
     <figure>
       <img src="../img/getting-started/texture-filters.png">
-      <figcaption>Filtering difference if you were to zoom into a   texture' s  texels</figcaption>
+      <figcaption>Filtering examples if you were to zoom into a texture's texels</figcaption>
      </figure>
     
-    To fix this we can set an **extrude** value on the atlas packing     settings. This duplicates the outermost texels of each atlas   frame   into the surrounding padding area to prevent texture   bleeding. In  our  case it will prevent `Bilinear` filtering from   sampling  transparent  texels when tiling.
+    To fix this we can set an **extrude** value on the atlas packing settings. This duplicates the outermost texels of each atlas frame into the surrounding padding area to prevent texture bleeding. In our case it will prevent `Bilinear` filtering from sampling transparent texels when tiling.
     
     <div class="grid" markdown>
     
     - ![Save Icon](../img/editor/file-save.png) **Save** all open items
     - Within the [Asset Manager](../editor/asset-manager.md) in the **Bank** groupbox, change the ![Settings Icon](../img/editor/generic-settings.png) **Atlas Bank Settings** → **Packing   Options** → **Extrude Amount** to `1`
     - Regenerate the Atlas Bank
-    - Optionally change all the assets' properties to use `Nearest`     filtering
+    - Optionally change all the assets' properties to use `Nearest` filtering
     
 <div class="grid cards" markdown>
 -   <h1>:material-check-bold:{.hyindicator}ㅤChange assets to *Nearest  filtering* (recommended)</h1> 
@@ -370,6 +369,11 @@ Right-click :material-mouse-right-click: on your active project ![Active Project
 
 ---
 <center><h3>Menu Entity</h3></center>
+
+- Back in the [Project Explorer](../editor/projects.md#project-explorer) within the ![Prefix Icon](../img/editor/Prefix.png) **Scenes** prefix, create a ![New Entity Icon](../img/editor/Entity-New.png) **New Entity** called `Menu`
+- Within **Menu Properties** change the **Base Class** dropdown box to be `HyGui`. This enables widget nodes to be placed in layouts which can be used to create menus, HUDs, and other UI elements
+- Select `m_RootLayout` and then click the ![Label Icon](../img/editor/Label.png) button icon to insert a new label widget into the root layout
+
 
 ## 5. Programming the Game
 

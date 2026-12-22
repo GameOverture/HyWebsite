@@ -32,15 +32,27 @@
 				position: relative;
 				left: 256px;
 				top: 20px;
+				right: 0;
 				transition: transform 0.3s;
+				margin: -25px;
 			}
 
 			.hero a:hover img {
 				animation: pulse 1s ease-in-out infinite;
 			}
 
+			@media (max-width: 866px) {
+				.hero img {
+					left: auto;
+					float: right;
+					margin-right: 0px;
+					max-width: 50%;
+				}
+			}
+
 			@media (max-width: 540px) {
 				.hero img {
+					float: none;
 					left: 50px; /* remove the 256px offset when buttons stack vertically on small screens */
 					max-width: 90%;
 				}
@@ -227,7 +239,7 @@
 			</a>
 		</div>
 
-		<a href="https://hyengine.org/docs/getting-started/first-project.html"> <img src="assets/splash-header-note.png" alt="Tutorial header note" style="margin:-25px;" /> </a>
+		<a href="https://hyengine.org/docs/getting-started/first-project.html"> <img src="assets/splash-header-note.png" alt="Tutorial header note" /> </a>
 	</section>
 
 	<!-- FEATURE GRID -->
